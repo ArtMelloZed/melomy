@@ -1,5 +1,5 @@
 // Service worker: abre sem internet. Ao mudar arquivos, suba a VERSAO.
-const VERSAO = 'melomy-v1';
+const VERSAO = 'melomy-v2';
 const ARQUIVOS = ['./', 'index.html', 'styles.css', 'core.js', 'db.js', 'casa.js', 'feira.js', 'gastos.js', 'nos.js', 'eu.js', 'exportar.js', 'ajustes.js',
   'manifest.json', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-180.png'];
 
