@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>MeloMy</title>
+  <meta name="description" content="MeloMy — Minha Casa, Meu Casal">
+  <meta name="theme-color" content="#0a0607">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="MeloMy">
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" href="icons/icon-192.png">
+  <link rel="apple-touch-icon" href="icons/apple-180.png">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="topo">
+    <div class="marca"><img src="icons/icon-192.png" alt=""><div><h1 id="titulo">MeloMy</h1><span id="subtitulo">Minha Casa, Meu Casal</span></div></div>
+    <div class="topo-dir">
+      <span id="sync" class="sync off" title="Sincronização">●</span>
+      <button id="quem" class="chip" data-acao="trocarQuem" hidden></button>
+      <button class="engrenagem" data-ir="ajustes" aria-label="Ajustes" hidden>⚙</button>
+    </div>
+  </header>
+
+  <main id="view"><div class="carregando">Abrindo a casa…</div></main>
+
+  <div id="modal" hidden></div>
+  <div id="toast" role="status" aria-live="polite"></div>
+
+  <nav class="abas" hidden>
+    <button data-aba="casa" class="ativa"><span>⌂</span>Casa</button>
+    <button data-aba="feira"><span>🛒</span>Feira</button>
+    <button data-aba="gastos"><span>R$</span>Gastos</button>
+    <button data-aba="nos"><span>♥</span>Nós</button>
+    <button data-aba="eu"><span>☾</span>Eu</button>
+  </nav>
+
+  <script src="core.js"></script>
+  <script src="db.js"></script>
+  <script src="casa.js"></script>
+  <script src="feira.js"></script>
+  <script src="gastos.js"></script>
+  <script src="nos.js"></script>
+  <script src="eu.js"></script>
+  <script src="exportar.js"></script>
+  <script src="ajustes.js"></script>
+  <script>iniciar();</script>
+</body>
+</html>

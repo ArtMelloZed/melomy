@@ -1,0 +1,21 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ===== Evolui (app de treino) — igual ao que já existia =====
+    match /usuarios/{uid} {
+      allow read, write: if request.auth != null && request.auth.uid == uid;
+    }
+
+    // ===== MeloMy (app do casal) =====
+    // Sem login: a "chave" é o código da casa (24 letras/números aleatórios).
+    // Ninguém consegue listar as casas; só entra quem tem o código.
+    match /melomy/{casa} {
+      allow get, create, update: if casa.size() >= 20;
+      allow list, delete: if false;
+      match /{resto=**} {
+        allow read, write: if casa.size() >= 20;
+      }
+    }
+  }
+}
