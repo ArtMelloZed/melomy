@@ -39,14 +39,16 @@ TELAS.feira = () => {
       <p class="fraco" style="margin:0 0 8px;font-size:.84rem">A lista se monta sozinha: o que falta para completar o mês. Tocou em "comprei", volta para o estoque.</p>
       <div class="lista">${l.length ? l.map(it => `<div class="item ${it.essencial && (it.atual || 0) <= 0 ? 'alerta' : ''}">
         <div class="meio"><b>${it.essencial ? '❗ ' : ''}${esc(it.nome)}</b><small>tem ${fmtQ(it.atual)} ${esc(it.un)} · meta ${fmtQ(it.alvo)}/mês · <span class="cor-ouro">faltam ${fmtQ(falta(it) || 1)}</span></small></div>
-        <button class="btn mini" data-acao="comprei" data-id="${it.id}">Comprei</button></div>`).join('') : '<div class="vazio">✔ Tudo completo para o mês!</div>'}</div></div>
+        <button class="icone-btn" data-acao="editarItem" data-id="${it.id}" title="Editar">✏️</button><button class="btn mini" data-acao="comprei" data-id="${it.id}">Comprei</button></div>`).join('') : '<div class="vazio">✔ Tudo completo para o mês!</div>'}</div></div>
       <button class="btn sec larga" data-acao="compraAvulsa">＋ Compra fora da lista</button>`;
   } else {
     const porCat = {};
     S.estoque.forEach(it => (porCat[it.cat || 'outros'] ||= []).push(it));
     h += Object.keys(CATS_ESTOQUE).filter(c => porCat[c]).map(c => `<div class="card"><h3>${CATS_ESTOQUE[c]}</h3><div class="lista">${porCat[c].map(it => `
       <div class="item ${precisaComprar(it) ? 'alerta' : ''}"><div class="meio" data-acao="editarItem" data-id="${it.id}"><b>${esc(it.nome)}</b><small>meta ${fmtQ(it.alvo)} ${esc(it.un)}/mês · mín. ${fmtQ(it.min)}${it.preco ? ' · ' + reais(it.preco) : ''}</small></div>
-        <div class="qtd"><button class="icone-btn" data-acao="qtd" data-id="${it.id}" data-d="-1">−</button><span>${fmtQ(it.atual)}</span><button class="icone-btn" data-acao="qtd" data-id="${it.id}" data-d="1">＋</button></div></div>`).join('')}</div></div>`).join('');
+        <div class="qtd"><button class="icone-btn" data-acao="qtd" data-id="${it.id}" data-d="-1">−</button><span data-acao="qtdExata" data-id="${it.id}" style="cursor:pointer;text-decoration:underline dotted" title="Toque para digitar a quantidade">${fmtQ(it.atual)}</span><button class="icone-btn" data-acao="qtd" data-id="${it.id}" data-d="1">＋</button>
+        <button class="icone-btn" data-acao="editarItem" data-id="${it.id}" title="Editar">✏️</button><button class="icone-btn" data-acao="apagarItemLista" data-id="${it.id}" title="Retirar">🗑️</button></div></div>`).join('')}</div></div>`).join('');
+    if (!S.estoque.length) h += '<div class="card"><div class="vazio">Estoque vazio. Toque em ＋ Item.</div></div>';
   }
   return h;
 };
@@ -115,6 +117,22 @@ ACOES.salvarItem = el => {
     muda('estoque', id, d);
   } else col('estoque').doc().set({ ...d, atual: numDec($('#itAt').value), em: agora() }).catch(falhaEscrita);
   fecharModal(); toast('Salvo ✔');
+};
+ACOES.apagarItemLista = el => {
+  const it = S.estoque.find(x => x.id === el.dataset.id); if (!it) return;
+  if (confirm(`Retirar "${it.nome}" do estoque?`)) { apaga('estoque', it.id); toast('Item retirado'); }
+};
+ACOES.qtdExata = el => {
+  const it = S.estoque.find(x => x.id === el.dataset.id); if (!it) return;
+  abrirModal(`<h2>${esc(it.nome)}</h2>
+    <div class="campo"><label>Quantidade em casa (${esc(it.un)})</label><input id="qeV" inputmode="decimal" value="${fmtQ(it.atual)}" autofocus></div>
+    <div class="acoes"><button class="btn sec" data-acao="fechar">Cancelar</button><button class="btn" data-acao="salvarQtdExata" data-id="${it.id}">Salvar</button></div>`);
+};
+ACOES.salvarQtdExata = el => {
+  const it = S.estoque.find(x => x.id === el.dataset.id); if (!it) return;
+  const n = Math.max(0, numDec($('#qeV').value)), dif = n - (it.atual || 0);
+  if (dif) { it.atual = n; muda('estoque', it.id, { atual: inc(dif), mudouPor: S.eu }); }
+  fecharModal(); render();
 };
 ACOES.apagarItem = el => { if (confirm('Apagar este item do estoque?')) { apaga('estoque', el.dataset.id); fecharModal(); } };
 
